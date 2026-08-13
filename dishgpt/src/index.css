@@ -1,0 +1,52 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-cream text-ink font-body antialiased;
+  }
+  h1, h2, h3 {
+    @apply font-display;
+  }
+  ::selection {
+    @apply bg-clay/30;
+  }
+  *:focus-visible {
+    outline: 2px solid #1F3B2C;
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 bg-forest text-cream font-body font-semibold
+    px-6 py-3 rounded-chip shadow-soft hover:bg-forest-dark transition-colors duration-200;
+  }
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 bg-transparent text-forest font-body font-semibold
+    px-6 py-3 rounded-chip border border-forest/25 hover:border-forest transition-colors duration-200;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1.5 bg-white text-ink font-body text-sm font-medium
+    px-4 py-2 rounded-chip shadow-chip border border-ink/5 cursor-pointer select-none
+    hover:-translate-y-0.5 hover:shadow-soft transition-all duration-150;
+  }
+  .chip-selected {
+    @apply bg-forest text-cream border-forest;
+  }
+  .card {
+    @apply bg-white rounded-card shadow-soft border border-ink/5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
