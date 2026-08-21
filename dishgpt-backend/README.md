@@ -31,9 +31,39 @@ dishgpt-backend/
 └── package.json
 ```
 
+## Step-by-step setup (you'll need to do this part yourself — takes ~10 min)
 
+### 1. Get a free MongoDB Atlas database
+1. Go to https://cloud.mongodb.com and sign up.
+2. Create a free **M0 cluster**.
+3. Under **Database Access**, create a user with a password.
+4. Under **Network Access**, add `0.0.0.0/0` (allow from anywhere) for now.
+5. Click **Connect → Drivers**, copy the connection string. It looks like:
+   `mongodb+srv://<username>:<password>@cluster0.xxxxx.mongodb.net/`
+6. Paste it into `.env` as `MONGODB_URI` (add `/dishgpt` before the `?` to name the database).
+
+### 2. Get a Groq API key
+1. Go to https://console.groq.com and sign up.
+2. Go to **API Keys → Create API Key**.
+3. Paste it into `.env` as `GROQ_API_KEY`.
+
+### 3. Install and run
+```bash
+Make .env file
+# edit .env with your real MONGODB_URI, GROQ_API_KEY, and a random JWT_SECRET
+
+npm install
+node src/utils/seed.js   # populates 5 sample recipes into your DB (optional but recommended)
+npm run dev              # starts on http://localhost:5000
+```
+
+### 4. Connect the frontend
+In your frontend project, create a `.env` file:
+```
 VITE_API_URL=http://localhost:5000/api
-dishgpt-frontend= http://localhost:5173/
+```
+Then replace the mock functions in `src/data/mockData.js` with real `fetch()` calls
+to these endpoints (see comments in that file for exact shape).
 
 ## API Reference
 
@@ -72,6 +102,7 @@ frontend reliably render real data.
 
 ## Deployment
 
-- **Backend** → Render.com 
-- **Database** → MongoDB Atlas
-- **Frontend** → Vercel 
+- **Backend** → Render.com
+- **Database** → on MongoDB Atlas M0.
+- **Frontend** → Vercel (import the frontend repo, set `VITE_API_URL` to your
+  deployed backend URL).

@@ -18,10 +18,11 @@ function getGroqClient() {
   return groqClient;
 }
 
-// Using Llama 3.3 70B on Groq — free tier, fast, good enough reasoning for
-// structured recipe generation. Swap the model string if Groq changes their
-// free-tier lineup (check https://console.groq.com/docs/models).
-const MODEL = "llama-3.3-70b-versatile";
+// Using GPT-OSS 120B on Groq — free tier, fast, strong structured-JSON
+// output. (llama-3.3-70b-versatile was deprecated by Groq in June 2026;
+// this is their recommended replacement — check
+// https://console.groq.com/docs/models if this ever needs to change again.)
+const MODEL = "openai/gpt-oss-120b";
 
 async function askGroqForJSON(systemPrompt, userPrompt) {
   const groq = getGroqClient();
