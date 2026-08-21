@@ -21,7 +21,7 @@ const SOURCE_LABEL = {
 };
 
 export default function RecipeResults() {
-  const { selectedIngredients, setAiResults } = useApp();
+  const { selectedIngredients, selectedIngredientLabels, setAiResults } = useApp();
   const [searchParams] = useSearchParams();
   const isSurprise = searchParams.get("surprise") === "true";
   const navigate = useNavigate();
@@ -35,6 +35,11 @@ export default function RecipeResults() {
     isSurprise && selectedIngredients.length === 0
       ? ["potato", "onion", "tomato"]
       : selectedIngredients;
+
+  const effectiveLabels =
+    isSurprise && selectedIngredients.length === 0
+      ? ["Potato", "Onion", "Tomato"]
+      : selectedIngredientLabels;
 
   useEffect(() => {
     if (effectiveIds.length === 0) {
@@ -53,7 +58,7 @@ export default function RecipeResults() {
     async function load() {
       // 1. Try real AI recommendations (Groq)
       try {
-        const data = await matchRecipesAI(effectiveIds);
+        const data = await matchRecipesAI(effectiveLabels);
         if (cancelled) return;
         const adapted = adaptAIRecipes(data.recipes || []).sort(
           (a, b) => b.matchPct - a.matchPct
@@ -70,7 +75,7 @@ export default function RecipeResults() {
       try {
         const recipes = await fetchRecipes();
         if (cancelled) return;
-        setResults(rankByMatch(recipes, effectiveIds));
+        setResults(rankByMatch(recipes, effectiveLabels));
         setSource("db");
         return;
       } catch (err) {
@@ -79,7 +84,7 @@ export default function RecipeResults() {
 
       // 3. Last resort: fully offline mock data
       if (cancelled) return;
-      setResults(rankByMatch(mockRecipes, effectiveIds));
+      setResults(rankByMatch(mockRecipes, effectiveLabels));
       setSource("mock");
     }
 

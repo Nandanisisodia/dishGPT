@@ -5,7 +5,8 @@ import { allIngredients } from "../data/mockData";
 import IngredientChip from "../components/IngredientChip";
 
 export default function MyPantry() {
-  const { selectedIngredients, toggleIngredient } = useApp();
+  const { selectedIngredients, toggleIngredient, customIngredients } = useApp();
+  const combinedIngredients = [...allIngredients, ...customIngredients];
 
   return (
     <div className="max-w-3xl mx-auto px-6 py-14">
@@ -22,7 +23,7 @@ export default function MyPantry() {
         <>
           <div className="flex flex-wrap gap-2 mt-8">
             {selectedIngredients.map((id) => {
-              const ing = allIngredients.find((i) => i.id === id);
+              const ing = combinedIngredients.find((i) => i.id === id);
               if (!ing) return null;
               return (
                 <IngredientChip

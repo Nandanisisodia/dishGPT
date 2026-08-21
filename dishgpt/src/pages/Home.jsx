@@ -8,13 +8,22 @@ const popularIds = ["potato", "tomato", "paneer", "rice", "egg", "onion"];
 
 export default function Home() {
   const navigate = useNavigate();
-  const { selectedIngredients, toggleIngredient } = useApp();
+  const { selectedIngredients, toggleIngredient, addCustomIngredient } = useApp();
   const [query, setQuery] = useState("");
 
   const suggestions =
     query.length > 0
       ? allIngredients.filter((i) => i.label.toLowerCase().includes(query.toLowerCase())).slice(0, 5)
       : [];
+
+  const exactMatchExists = allIngredients.some(
+    (i) => i.label.toLowerCase() === query.trim().toLowerCase()
+  );
+
+  function handleAddCustom() {
+    addCustomIngredient(query);
+    setQuery("");
+  }
 
   const handleSurpriseMe = () => {
     navigate("/results?surprise=true");
@@ -41,10 +50,16 @@ export default function Home() {
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search ingredients... 🔍"
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && query.trim() && !exactMatchExists) {
+                  e.preventDefault();
+                  handleAddCustom();
+                }
+              }}
+              placeholder="Search or type any ingredient... 🔍"
               className="w-full px-5 py-3.5 rounded-chip border border-ink/10 bg-white font-body text-sm focus:border-forest outline-none shadow-chip"
             />
-            {suggestions.length > 0 && (
+            {query.length > 0 && (
               <div className="absolute top-full mt-2 w-full bg-white rounded-xl shadow-soft border border-ink/5 overflow-hidden z-10">
                 {suggestions.map((s) => (
                   <button
@@ -58,6 +73,14 @@ export default function Home() {
                     <span>{s.emoji}</span> {s.label}
                   </button>
                 ))}
+                {!exactMatchExists && (
+                  <button
+                    onClick={handleAddCustom}
+                    className="w-full text-left px-4 py-2.5 hover:bg-sage-light flex items-center gap-2 text-sm text-forest font-semibold border-t border-ink/5"
+                  >
+                    <span>➕</span> Add "{query.trim()}"
+                  </button>
+                )}
               </div>
             )}
           </div>

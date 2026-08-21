@@ -9,7 +9,7 @@ import SubstitutionPanel from "../components/SubstitutionPanel";
 
 export default function RecipeDetail() {
   const { id } = useParams();
-  const { toggleSavedRecipe, isRecipeSaved, addToShoppingList, selectedIngredients, aiResults } = useApp();
+  const { toggleSavedRecipe, isRecipeSaved, addToShoppingList, selectedIngredientLabels, aiResults } = useApp();
 
   const [recipe, setRecipe] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -33,13 +33,13 @@ export default function RecipeDetail() {
       try {
         const data = await fetchRecipeById(id);
         if (cancelled) return;
-        setRecipe(attachMatchInfo(data, selectedIngredients));
+        setRecipe(attachMatchInfo(data, selectedIngredientLabels));
       } catch (err) {
         // 3. Last resort: offline mock catalog.
         const fallback = mockRecipes.find((r) => r.id === id);
         if (cancelled) return;
         if (fallback) {
-          setRecipe(attachMatchInfo(fallback, selectedIngredients));
+          setRecipe(attachMatchInfo(fallback, selectedIngredientLabels));
         } else {
           setNotFound(true);
         }

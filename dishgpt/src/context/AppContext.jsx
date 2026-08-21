@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useMemo, useEffect, useCallback } from "react";
 import { useAuth } from "./AuthContext";
+import { allIngredients } from "../data/mockData";
 import {
   getPantry,
   setPantry as setPantryAPI,
@@ -19,6 +20,7 @@ export function AppProvider({ children }) {
   const { isAuthenticated, token } = useAuth();
 
   const [selectedIngredients, setSelectedIngredients] = useState([]);
+  const [customIngredients, setCustomIngredients] = useState([]); // user-typed ingredients not in the preset list
   const [savedRecipes, setSavedRecipes] = useState([]);
   const [shoppingList, setShoppingList] = useState([]); // [{ id?, name, checked }]
   const [aiResults, setAiResults] = useState([]);
@@ -56,6 +58,24 @@ export function AppProvider({ children }) {
   }, [isAuthenticated, token]);
 
   // ---- Ingredients / Pantry ----
+  // ---- Ingredients / Pantry ----
+  const combinedIngredientList = useMemo(
+    () => [...allIngredients, ...customIngredients],
+    [customIngredients]
+  );
+
+  // Human-readable labels for the selected ingredient ids. Custom
+  // ingredients have ids like "custom-ghar-ka-masala" which mean nothing to
+  // the AI or to string-matching — always send labels ("Ghar ka masala")
+  // instead of raw ids wherever ingredients get compared or sent to the API.
+  const selectedIngredientLabels = useMemo(
+    () =>
+      selectedIngredients.map(
+        (id) => combinedIngredientList.find((i) => i.id === id)?.label || id
+      ),
+    [selectedIngredients, combinedIngredientList]
+  );
+
   const toggleIngredient = useCallback(
     (id) => {
       setSelectedIngredients((prev) => {
@@ -71,6 +91,28 @@ export function AppProvider({ children }) {
     setSelectedIngredients([]);
     if (isAuthenticated) setPantryAPI([]).catch(() => {});
   };
+
+  // Lets the user type any ingredient not in the preset chip list.
+  // Generates a stable id (slug) and stores {id, label, emoji} so components
+  // that render chips can look it up alongside the preset ingredient list.
+  const addCustomIngredient = useCallback(
+    (label) => {
+      const trimmed = label.trim();
+      if (!trimmed) return null;
+      const id = `custom-${trimmed.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "")}`;
+
+      setCustomIngredients((prev) =>
+        prev.some((c) => c.id === id) ? prev : [...prev, { id, label: trimmed, emoji: "🧂" }]
+      );
+      setSelectedIngredients((prev) => {
+        const next = prev.includes(id) ? prev : [...prev, id];
+        if (isAuthenticated) setPantryAPI(next).catch(() => {});
+        return next;
+      });
+      return id;
+    },
+    [isAuthenticated]
+  );
 
   // ---- Saved recipes ----
   const toggleSavedRecipe = useCallback(
@@ -151,8 +193,11 @@ export function AppProvider({ children }) {
   const value = useMemo(
     () => ({
       selectedIngredients,
+      selectedIngredientLabels,
       toggleIngredient,
       clearIngredients,
+      customIngredients,
+      addCustomIngredient,
       savedRecipes,
       toggleSavedRecipe,
       isRecipeSaved,
@@ -167,6 +212,8 @@ export function AppProvider({ children }) {
     }),
     [
       selectedIngredients,
+      selectedIngredientLabels,
+      customIngredients,
       savedRecipes,
       shoppingList,
       preferences,
